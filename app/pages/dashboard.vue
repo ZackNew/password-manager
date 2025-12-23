@@ -1,14 +1,12 @@
 <script setup lang="ts">
-import type { UpdatePlatformsResponse } from '~/types';
+import type { Platform, UpdatePlatformsResponse } from '~/types';
 
-
-const route = useRoute();
 const router = useRouter();
 
-// Get credentials from query params
-const username = ref(route.query.u as string || '');
-const masterPassword = ref(route.query.mp as string || '');
-const encryptedPlatforms = ref(route.query.ep as string || '');
+// Get credentials from sessionStorage
+const username = ref('');
+const masterPassword = ref('');
+const encryptedPlatforms = ref('');
 
 // Platform state
 const platforms = ref<Platform[]>([]);
@@ -17,8 +15,14 @@ const selectedPlatform = ref<Platform | null>(null);
 const generatedPassword = ref('');
 const showPassword = ref(false);
 
-// Check if user is authenticated
+// Check authentication and load data
 onMounted(() => {
+  // Get from sessionStorage
+  username.value = sessionStorage.getItem('username') || '';
+  masterPassword.value = sessionStorage.getItem('masterPassword') || '';
+  encryptedPlatforms.value = sessionStorage.getItem('encryptedPlatforms') || '';
+
+  // Redirect if not authenticated
   if (!username.value || !masterPassword.value) {
     router.push('/');
     return;
@@ -64,6 +68,9 @@ const savePlatforms = async () => {
         encryptedPlatforms: encrypted
       }
     });
+
+    // Update sessionStorage
+    sessionStorage.setItem('encryptedPlatforms', encrypted);
   } catch (error) {
     console.error('Failed to save platforms:', error);
     alert('Failed to save platforms');
@@ -94,8 +101,19 @@ const closePasswordModal = () => {
   generatedPassword.value = '';
 };
 
-// Logout
+// Logout - clear everything
 const logout = () => {
+  // Clear sessionStorage
+  sessionStorage.removeItem('username');
+  sessionStorage.removeItem('masterPassword');
+  sessionStorage.removeItem('encryptedPlatforms');
+  
+  // Clear refs
+  username.value = '';
+  masterPassword.value = '';
+  platforms.value = [];
+  
+  // Redirect to login
   router.push('/');
 };
 

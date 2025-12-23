@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { InitResponse, LoginResponse } from '~/types';
+import type { LoginResponse, InitResponse } from '~/types';
 
 const username = ref('');
 const masterPassword = ref('');
@@ -27,15 +27,13 @@ const handleLogin = async () => {
     });
 
     if (response.success) {
-      // Store credentials in state and navigate
-      navigateTo({
-        path: '/dashboard',
-        query: {
-          u: username.value,
-          mp: masterPassword.value,
-          ep: response.user.encryptedPlatforms || ''
-        }
-      });
+      // Store in sessionStorage (cleared when tab closes)
+      sessionStorage.setItem('username', username.value);
+      sessionStorage.setItem('masterPassword', masterPassword.value);
+      sessionStorage.setItem('encryptedPlatforms', response.user.encryptedPlatforms || '');
+      
+      // Navigate without query params
+      navigateTo('/dashboard');
     }
   } catch (err: any) {
     error.value = err.data?.message || 'Login failed';
@@ -65,15 +63,13 @@ const handleInit = async () => {
     });
 
     if (response.success) {
-      // Navigate to dashboard
-      navigateTo({
-        path: '/dashboard',
-        query: {
-          u: username.value,
-          mp: masterPassword.value,
-          ep: ''
-        }
-      });
+      // Store in sessionStorage
+      sessionStorage.setItem('username', username.value);
+      sessionStorage.setItem('masterPassword', masterPassword.value);
+      sessionStorage.setItem('encryptedPlatforms', '');
+      
+      // Navigate without query params
+      navigateTo('/dashboard');
     }
   } catch (err: any) {
     error.value = err.data?.message || 'Initialization failed';
